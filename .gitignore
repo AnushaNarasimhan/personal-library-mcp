@@ -1,0 +1,23 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.env
+
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local library data — never committed; see docs/threat-model.md §6 on backups.
+*.db
+*.sqlite3
+audit.log
+
+# Per-machine MCP client config holds absolute local paths. Copy
+# .mcp.json.example and edit it instead.
+.mcp.json

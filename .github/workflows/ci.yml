@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install project with dev dependencies
+        # Includes the evals extra (anthropic) too: evals/harness.py and
+        # evals/run_evals.py type-annotate against anthropic's SDK types
+        # (under TYPE_CHECKING, to keep it out of the runtime dependency set),
+        # and mypy needs the real package installed to resolve those imports.
+        run: python -m pip install -e ".[dev,evals]"
+
+      - name: Lint
+        run: ruff check src tests evals
+
+      - name: Format check
+        run: ruff format --check src tests evals
+
+      - name: Type check
+        run: mypy src tests evals
+
+      - name: Run unit tests
+        run: pytest tests/unit_tests -v
+
+      - name: Run integration tests (scope gating, importer round trips, no-outbound-network, prompt-injection)
+        run: pytest tests/integration_tests -v
+
+      - name: Dependency audit
+        run: pip-audit

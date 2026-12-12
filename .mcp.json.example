@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "library-mcp": {
+      "command": "library-mcp",
+      "args": ["serve"]
+    }
+  }
+}
