@@ -42,4 +42,9 @@ jobs:
         run: pytest tests/integration_tests -v
 
       - name: Dependency audit
-        run: pip-audit
+        # pip-audit scans the whole runner environment, including the image's
+        # preinstalled setuptools (79.0.1, which has open advisories with fixes in
+        # 83.0.0 and 84.1.0). Upgrade it first; setuptools is not a project dependency.
+        run: |
+          python -m pip install --upgrade "setuptools>=84.1.0"
+          pip-audit
